@@ -7,6 +7,8 @@ import connectCloudinary from "./configs/cloudinary.js";
 
 import authRoutes from "./routes/authRoutes.js";
 import messageRoutes from "./routes/messageRoutes.js";
+import groupRoutes from "./routes/group.route.js";
+import pptRoutes from "./routes/ppt.route.js";
 import { app, server } from "./configs/socket.js";
 import swaggerUi from 'swagger-ui-express';
 import { swaggerSpec } from './configs/swagger.js';
@@ -42,6 +44,8 @@ app.use(express.urlencoded({limit:"7mb", extended:true}));
 app.get("/api/",(req,res)=> res.send("Welcome to the Chatzy API"));
 app.use("/api/auth", authRoutes);
 app.use("/api/messages", messageRoutes);
+app.use("/api/groups", groupRoutes);
+app.use("/api/ppt", pptRoutes);
 
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 

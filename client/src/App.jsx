@@ -8,6 +8,7 @@ import { authStore } from "./store/authStore.js";
 import { useEffect } from "react";
 import { LoaderCircle } from "lucide-react";
 import HomePage from "./pages/home.jsx";
+import PPTMakerPage from "./pages/PPTMaker.jsx";
 import { themeStore } from "./store/themeStore.js";
 
 function App() {
@@ -38,6 +39,10 @@ function App() {
         <Route
           path="/profile"
           element={user ? <ProfilePage /> : <Navigate to="/register" />}
+        />
+        <Route
+          path="/ppt-maker"
+          element={user ? <PPTMakerPage /> : <Navigate to="/login" />}
         />
         <Route path="*" element={<h1 className="text-5xl font-extrabold mt-52">Oops!...Page Not found.</h1>} />
       </Routes>

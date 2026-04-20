@@ -3,6 +3,7 @@ import express from "express";
 import http from "http";
 import { config } from "dotenv";
 import Message from "../models/message.js";
+import Group from "../models/group.js";
 
 config();
 
@@ -23,13 +24,25 @@ export function getReceiverSocketId(userId) {
 
 const onlineUsersSocketMap = {};
 
-io.on("connection", (socket) => {
+io.on("connection", async (socket) => {
   console.log("a client connected", socket.id);
 
   const userId = socket.handshake.query.userId;
 
   if (userId) {
     onlineUsersSocketMap[userId] = socket.id;
+    // Join a personal room so controllers can target this user easily
+    socket.join(`user_${userId}`);
+
+    // Join all group rooms the user belongs to
+    try {
+      const userGroups = await Group.find({ members: userId }).select("_id");
+      userGroups.forEach((group) => {
+        socket.join(`group_${group._id}`);
+      });
+    } catch (error) {
+      console.error("Error joining group rooms:", error.message);
+    }
   }
 
   io.emit("getOnlineUsers", Object.keys(onlineUsersSocketMap));

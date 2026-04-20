@@ -3,6 +3,19 @@ import { axiosInstance } from "../configs/axios.js";
 import { toast } from "react-toastify";
 import { authStore } from "../store/authStore.js";
 
+const chatBotId = "67a5af796174659ba813c735";
+const chatBotUser = {
+  _id: chatBotId,
+  username: "ChatBot",
+  email: "chatbot@local",
+  profilePic: "",
+};
+
+const ensureChatBotUser = (users = []) => {
+  if (users.some((user) => user._id === chatBotId)) return users;
+  return [chatBotUser, ...users];
+};
+
 export const chatStore = create((set, get) => ({
   messages: [],
   users: [],
@@ -42,7 +55,7 @@ export const chatStore = create((set, get) => ({
     set({ isUsersLoading: true });
     try {
       const response = await axiosInstance.get("/messages/users");
-      set({ users: response.data });
+      set({ users: ensureChatBotUser(response.data) });
     } catch (e) {
       console.log(e);
       toast.error(e.response.data.message);

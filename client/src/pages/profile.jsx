@@ -98,7 +98,7 @@ export default function ProfilePage() {
                 Full Name
               </div>
               <p className="px-4 py-2.5 bg-base-200 rounded-lg border">
-                {user?.fullName}
+                {user?.username}
               </p>
             </div>
 

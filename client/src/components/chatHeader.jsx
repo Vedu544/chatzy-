@@ -24,7 +24,7 @@ export const ChatHeader = () => {
             </div>
           </div>
           <div>
-            <h3 className="font-medium">{selectedUser?.fullName}</h3>
+            <h3 className="font-medium">{selectedUser?.username}</h3>
             <p className="text-sm text-base-content/70">
               {onlineUsers.includes(selectedUser?._id) ? "Online" : selectedUser?._id === chatBotId ? "Online" : "Offline"}
             </p>

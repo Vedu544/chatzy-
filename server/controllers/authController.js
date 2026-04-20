@@ -12,9 +12,7 @@ export const loginUser = async (req, res) => {
   try {
     const { email, password } = req.body;
     if (!email || !password) {
-      return res
-        .status(400)
-        .json({ message: "Please provide both email and password" });
+      return res.status(400).json({ message: "Please provide both email and password" });
     }
     const user = await User.findOne({ email });
     if (!user) {
@@ -28,41 +26,40 @@ export const loginUser = async (req, res) => {
     res.status(201).json({
       _id: user._id,
       email: user.email,
-      fullName: user.fullName,
+      username: user.username,
       profilePic: user.profilePic,
       createdAt: user.createdAt,
       message: "Logged in successfully",
     });
   } catch (e) {
     console.log(e.message);
-    res.status(500).json({
-      message: "Internal server error",
-    });
+    res.status(500).json({ message: "Internal server error" });
   }
 };
 
 export const registerUser = async (req, res) => {
   try {
-    const { email, password, fullName } = req.body;
-    if (!email || !password || !fullName) {
+    const { email, password, username } = req.body;
+
+    if (!email || !password || !username) {
       return res.status(400).json({ message: "Please fill in all fields" });
     }
     if (password.length < 6) {
-      return res
-        .status(400)
-        .json({ message: "Password must be at least 6 characters long" });
+      return res.status(400).json({ message: "Password must be at least 6 characters long" });
     }
-    const existingUser = await User.findOne({ email });
+
+    const existingUser = await User.findOne({ $or: [{ email }, { username }] });
     if (existingUser) {
-      return res.status(400).json({ message: "Email already in use" });
+      if (existingUser.email === email)
+        return res.status(400).json({ message: "Email already in use" });
+      if (existingUser.username === username)
+        return res.status(400).json({ message: "Username already taken" });
     }
 
     const hashedPassword = await bcrypt.hash(password, 12);
-    const newUser = new User({
-      email,
-      password: hashedPassword,
-      fullName,
-    });
+    const newUser = new User({ email, password: hashedPassword, username });
+
+    console.log(newUser, "newUser");
 
     if (newUser) {
       await generateToken(newUser._id, res);
@@ -70,7 +67,7 @@ export const registerUser = async (req, res) => {
       return res.status(201).json({
         _id: newUser._id,
         email: newUser.email,
-        fullName: newUser.fullName,
+        username: newUser.username,
         profilePic: newUser.profilePic,
         createdAt: newUser.createdAt,
         message: "Account created successfully",
@@ -80,22 +77,16 @@ export const registerUser = async (req, res) => {
     }
   } catch (e) {
     console.log(e.message);
-    res.status(500).json({
-      message: "Internal server error",
-    });
+    res.status(500).json({ message: "Internal server error" });
   }
 };
 
 export const logoutUser = async (req, res) => {
   try {
-    res.clearCookie("token").status(200).json({
-      message: "Logged out successfully!",
-    });
+    res.clearCookie("token").status(200).json({ message: "Logged out successfully!" });
   } catch (e) {
     console.log(e.message);
-    res.status(500).json({
-      message: "Internal server error",
-    });
+    res.status(500).json({ message: "Internal server error" });
   }
 };
 
@@ -105,17 +96,14 @@ export const updateProfilePic = async (req, res) => {
     const { profilePic } = req.body;
 
     if (!profilePic) {
-      return res
-        .status(400)
-        .json({ message: "Please provide a profile picture" });
+      return res.status(400).json({ message: "Please provide a profile picture" });
     }
 
     const existingUser = await User.findById({ _id: userId });
 
     if (existingUser?.profilePic) {
       const publicId = extractPublicId(existingUser.profilePic);
-      // console.log(publicId);
-      const result = await cloudinary.uploader.destroy(publicId);
+      await cloudinary.uploader.destroy(publicId);
     }
 
     let uploadImage = await cloudinary.uploader.upload(profilePic, {
@@ -129,15 +117,10 @@ export const updateProfilePic = async (req, res) => {
     );
 
     await user.save();
-    res
-      .status(200)
-      .json({ user, message: "Profile Picture Updated Successfully!" });
-
+    res.status(200).json({ user, message: "Profile Picture Updated Successfully!" });
   } catch (e) {
     console.log(e.message);
-    res.status(500).json({
-      message: "Internal server error",
-    });
+    res.status(500).json({ message: "Internal server error" });
   }
 };
 
@@ -148,9 +131,7 @@ export const deleteProfilePic = async (req, res) => {
     }
 
     const publicId = extractPublicId(req.user.profilePic);
-    // console.log(publicId);
-
-    const result = await cloudinary.uploader.destroy(publicId);
+    await cloudinary.uploader.destroy(publicId);
     const userId = req.user._id;
 
     const user = await User.findByIdAndUpdate(
@@ -160,15 +141,10 @@ export const deleteProfilePic = async (req, res) => {
     );
 
     await user.save();
-    res
-      .status(200)
-      .json({ user, message: "Profile Picture Deleted Successfully!" });
-
+    res.status(200).json({ user, message: "Profile Picture Deleted Successfully!" });
   } catch (e) {
     console.log(e.message);
-    res.status(500).json({
-      message: "Some error occured, picture not deleted.",
-    });
+    res.status(500).json({ message: "Some error occured, picture not deleted." });
   }
 };
 
@@ -177,9 +153,7 @@ export const checkUser = (req, res) => {
     res.status(200).json(req.user);
   } catch (e) {
     console.log(e);
-    res.status(500).json({
-      message: "Internal server error",
-    });
+    res.status(500).json({ message: "Internal server error" });
   }
 };
 
@@ -222,8 +196,6 @@ export const getOtp = async (req, res) => {
   try {
     const { email } = req.body;
     console.log("Getting OTP for email:", email);
-    console.log("BREVO_API_KEY set:", !!process.env.BREVO_API_KEY);
-    console.log("MAIL_USER set:", !!process.env.MAIL_USER);
 
     const otp = generateOtp();
     otpCache[email] = await bcrypt.hash(otp, 10);
@@ -244,9 +216,7 @@ export const getOtp = async (req, res) => {
     }
   } catch (e) {
     console.error("Error in getOtp:", e);
-    res.status(500).json({
-      message: "Internal server error",
-    });
+    res.status(500).json({ message: "Internal server error" });
   }
 };
 
@@ -268,10 +238,7 @@ export const verifyOtp = async (req, res) => {
 
   if (decodedOtp) {
     delete otpCache[formData.email];
-    return res
-      .status(200)
-      .clearCookie("otpCache")
-      .json({ message: "OTP verified successfully" });
+    return res.status(200).clearCookie("otpCache").json({ message: "OTP verified successfully" });
   } else {
     return res.status(400).json({ message: "Invalid OTP" });
   }

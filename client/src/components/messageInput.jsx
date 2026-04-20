@@ -1,5 +1,6 @@
 import { useRef, useState, useEffect } from "react";
 import { chatStore } from "../store/chatStore";
+import { groupStore } from "../store/groupStore.js";
 import { X, Image, Send, Loader, FileText, Paperclip } from "lucide-react";
 import { toast } from "react-toastify";
 
@@ -11,8 +12,10 @@ const FILE_SIZE_LIMITS = {
   document: 5,
 };
 
-export const MessageInput = () => {
+export const MessageInput = ({ isGroup = false }) => {
   const { sendMessage, isSendingMessage, selectedUser } = chatStore();
+  const { sendGroupMessage, isSendingGroupMessage } = groupStore();
+  const isSending = isGroup ? isSendingGroupMessage : isSendingMessage;
   const [text, setText] = useState("");
   const [imageFile, setImageFile] = useState(null);
   const [imagePreview, setImagePreview] = useState(null);
@@ -116,7 +119,11 @@ export const MessageInput = () => {
       if (imageFile) formData.append("image", imageFile);
       if (documentFile) formData.append("document", documentFile);
 
-      await sendMessage(formData);
+      if (isGroup) {
+        await sendGroupMessage(formData);
+      } else {
+        await sendMessage(formData);
+      }
 
       setText("");
       setImageFile(null);
@@ -202,7 +209,7 @@ export const MessageInput = () => {
             onChange={handleDocumentChange}
           />
 
-          {selectedUser._id !== chatBotId && (
+          {(isGroup || selectedUser._id !== chatBotId) && (
             <div className="relative" ref={attachMenuRef}>
               <button
                 type="button"
@@ -243,10 +250,10 @@ export const MessageInput = () => {
           type="submit"
           className="btn btn-circle btn-sm btn-primary"
           disabled={
-            (!text.trim() && !imageFile && !documentFile) || isSendingMessage
+            (!text.trim() && !imageFile && !documentFile) || isSending
           }
         >
-          {isSendingMessage ? (
+          {isSending ? (
             <Loader size={22} className="animate-spin" />
           ) : (
             <Send size={22} />

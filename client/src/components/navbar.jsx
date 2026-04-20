@@ -1,4 +1,4 @@
-import { LogOut, MessageSquare, Settings, User } from "lucide-react";
+import { LogOut, MessageSquare, Settings, User, Presentation } from "lucide-react";
 import { Link } from "react-router-dom";
 import { authStore } from "../store/authStore";
 
@@ -205,6 +205,16 @@ export default function Navbar() {
               <h1 className="text-lg font-bold">Chatzy</h1>
             </Link>
           </div>
+
+          {/* PPT Maker nav link */}
+          <Link
+            to="/ppt-maker"
+            className="btn btn-sm gap-2"
+            style={{ background: "linear-gradient(135deg,#3B82F6,#8B5CF6)", color: "#fff", border: "none", fontWeight: 600 }}
+          >
+            <Presentation className="size-4" />
+            <span className="hidden sm:inline">PPT Maker</span>
+          </Link>
 
           <div className="flex items-center gap-2">
             <Link to="/settings" className="btn btn-sm gap-2 ">
