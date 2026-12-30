@@ -3,7 +3,6 @@
 Chatzy is a **real-time chat platform** that enables users to **send messages, share images & PDFs, and engage with an AI-powered chatbot**. Built with the **MERN stack, Socket.io, and Docker**, it offers **secure OTP authentication, user search, online status filtering, and customizable themes (32+ options)** for a seamless experience.  
 
 🔗 **Live Demo:** [Chatzy](https://chatzy-mxp8.onrender.com/)  
-📂 **Source Code:** [GitHub](https://github.com/EcstaticFly/Chatzy.git)  
 
 ## ✨ Features  
 - **💬 Real-Time Messaging** – Instant text & image sharing via **Socket.io**.  
